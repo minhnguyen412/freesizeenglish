@@ -218,28 +218,67 @@ const MING_SRC = makeSprite(PAL_MING);
 
 // ---------- Voice (female when available) ----------
 let voice = null;
-const FEMALE = /female|samantha|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
-function pickVoice(){
-  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith('en'));
-  // use a female voice if the device has one; otherwise leave it to the system default (iOS voice)
-  voice = vs.find(v => FEMALE.test(v.name)) || vs.find(v => v.lang === 'en-US') || null;
-}
-if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function stopSpeech(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
-let currentUtter = null; // keep a reference: iOS Safari can drop speech if the utterance is garbage-collected
-function speak(text, lang, btn){
-  if(!('speechSynthesis' in window)) return;
-  const synth = speechSynthesis;
-  if(synth.speaking || synth.pending) synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang; if(voice) u.voice = voice; u.rate = 0.95; u.pitch = 1.1;
-  currentUtter = u;
-  btn.textContent = '⏹';
-  u.onend = u.onerror = () => { btn.textContent = '🔊'; currentUtter = null; };
-  synth.resume();
-  synth.speak(u);
+const synth = window.speechSynthesis;
+
+const FEMALE = /female|samantha|ava|zoe|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
+
+function pickVoice() {
+  const voices = synth.getVoices();
+  if (!voices.length) return;
+
+  const englishVoices = voices.filter(v =>
+    v.lang.toLowerCase().startsWith('en')
+  );
+
+  voice =
+    englishVoices.find(v => FEMALE.test(v.name)) ||
+    englishVoices.find(v => v.default) ||
+    englishVoices[0] ||
+    null;
 }
 
+if ('speechSynthesis' in window) {
+  pickVoice();
+  synth.onvoiceschanged = pickVoice;
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) {
+    synth.cancel();
+  }
+}
+
+function speak(text, lang, btn) {
+  if (!('speechSynthesis' in window)) return;
+
+  synth.cancel();
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang || 'en-US';
+
+  // Refresh voices before speaking
+  pickVoice();
+
+  if (voice) {
+    u.voice = voice;
+  }
+
+  u.pitch = 1.05;
+  u.rate = 0.95;
+
+  btn.textContent = '⏹';
+
+  u.onend = () => {
+    btn.textContent = '🔊';
+  };
+
+  u.onerror = (e) => {
+    console.log('TTS error:', e.error);
+    btn.textContent = '🔊';
+  };
+
+  synth.speak(u);
+}
 // ---------- Bubble builder (shared) ----------
 function makeBubble(m, showWho){
   const wrap = document.createElement('div');
