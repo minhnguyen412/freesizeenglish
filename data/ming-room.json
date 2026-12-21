@@ -1,0 +1,20 @@
+{
+  "topics": [
+    {"name": "Morning routine", "date": "2026-12-20", "from": 1, "to": 4},
+    {"name": "Thoughts about Python", "date": "2026-12-21", "from": 5, "to": 8},
+    {"name": "Late night music", "date": "2026-12-22", "from": 9, "to": 11}
+  ],
+  "messages": [
+    {"id": 1, "text": "Morning! I woke up at 10 again, my sleep schedule is a mess 😂", "note": "Ming's sleep is irregular since she moved to the UK."},
+    {"id": 2, "text": "Okay, I need coffee and then I'll open my laptop."},
+    {"id": 3, "text": "I'm lying here scrolling through my iPad before getting up."},
+    {"id": 4, "text": "Time to get productive. Maybe."},
+    {"id": 5, "text": "Python is so confusing today, my brain keeps freezing 😭", "note": "Ming is studying data science at uni."},
+    {"id": 6, "text": "I dropped the categorical columns and I'm not sure that was right."},
+    {"id": 7, "text": "If I can't focus, I'll just take a break and try again tonight."},
+    {"id": 8, "text": "Okay, I feel a bit better after writing this down."},
+    {"id": 9, "text": "This song keeps playing in my head, it's so soothing 🎵", "note": "A calm track she likes to listen to before sleep.", "lang": "en-US"},
+    {"id": 10, "text": "I think I'll sleep soon, the room is so quiet tonight."},
+    {"id": 11, "text": "Goodnight to whoever is reading this 🌙"}
+  ]
+}
