@@ -1,0 +1,20 @@
+{
+  "place": "Pho Hanoi House",
+  "conversations": [
+    {"name": "Lunch with Ming", "date": "2026-12-05", "from": 1, "to": 6},
+    {"name": "Dinner for two", "date": "2026-12-12", "from": 7, "to": 11}
+  ],
+  "messages": [
+    {"id": 1, "speaker": "staff", "name": "Staff", "text": "Welcome! Table for how many?", "note": "Staff usually greet customers first."},
+    {"id": 2, "speaker": "customer", "name": "Ming", "text": "Table for two, please. Is the pho good here?"},
+    {"id": 3, "speaker": "staff", "name": "Staff", "text": "Yes! Our beef pho is the most popular."},
+    {"id": 4, "speaker": "customer", "name": "Ming", "text": "Great, I'll have one with extra herbs 🌿"},
+    {"id": 5, "speaker": "staff", "name": "Staff", "text": "Would you like chili or lime on the side?"},
+    {"id": 6, "speaker": "customer", "name": "Ming", "text": "Both, thank you!"},
+    {"id": 7, "speaker": "staff", "name": "Staff", "text": "Good evening! Do you have a reservation?"},
+    {"id": 8, "speaker": "customer", "name": "Ming", "text": "Yes, under Linh, for 7 pm."},
+    {"id": 9, "speaker": "staff", "name": "Staff", "text": "Found it. Right this way."},
+    {"id": 10, "speaker": "customer", "name": "Ming", "text": "Thank you so much!", "note": "Thanking staff is polite and builds rapport."},
+    {"id": 11, "speaker": "staff", "name": "Staff", "text": "Enjoy your meal!"}
+  ]
+}
