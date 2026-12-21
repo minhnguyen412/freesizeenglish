@@ -1,0 +1,14 @@
+{
+  "place": "Urban Corner Store",
+  "conversations": [
+    {"name": "Winter jacket hunt", "date": "2026-12-10", "from": 20, "to": 25}
+  ],
+  "messages": [
+    {"id": 20, "speaker": "customer", "name": "Ming", "text": "Hi, do you have winter jackets in size M?"},
+    {"id": 21, "speaker": "staff", "name": "Staff", "text": "Yes, they're on the second floor, near the back.", "note": "Ask staff where items are, they often know the stock layout."},
+    {"id": 22, "speaker": "customer", "name": "Ming", "text": "Do you have a fitting room?"},
+    {"id": 23, "speaker": "staff", "name": "Staff", "text": "Yes, just past the escalator on your left."},
+    {"id": 24, "speaker": "customer", "name": "Ming", "text": "This one fits great, how much is it?"},
+    {"id": 25, "speaker": "staff", "name": "Staff", "text": "It's £89, and we have a 20% discount this week."}
+  ]
+}
