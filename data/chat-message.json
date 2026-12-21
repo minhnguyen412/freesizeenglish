@@ -1,0 +1,108 @@
+{
+  "segments": [
+    {
+      "contact": "Mai 🌷",
+      "from": 1,
+      "to": 6,
+      "theme": "mint"
+    },
+    {
+      "contact": "Linh ✨",
+      "from": 7,
+      "to": 12,
+      "theme": "pink"
+    },
+    {
+      "contact": "Jun 🍓",
+      "from": 13,
+      "to": 16
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "sender": "them",
+      "text": "Hi, it's Mai 🌷 Do you still remember our study group?",
+      "note": "Mai brings up a shared memory to create common ground, a gentle way to open the conversation.",
+      "lang": "en-US"
+    },
+    {
+      "id": 2,
+      "sender": "me",
+      "text": "Of course! The one where someone always forgot the handouts 😆"
+    },
+    {
+      "id": 3,
+      "sender": "them",
+      "text": "Haha yes! You helped me summarize that chapter, and I never really thanked you.",
+      "note": "A timely thank-you is a natural way to restart a conversation."
+    },
+    {
+      "id": 4,
+      "sender": "me",
+      "text": "No worries at all, iced milk coffee is payment enough ☕"
+    },
+    {
+      "id": 5,
+      "sender": "them",
+      "text": "Then let me buy you a coffee this weekend. There's a cafe by the lake with lovely trees."
+    },
+    {
+      "id": 6,
+      "sender": "me",
+      "text": "Deal! See you Saturday 💚",
+      "note": "Confirming a specific day and place makes the plan concrete."
+    },
+    {
+      "id": 7,
+      "sender": "them",
+      "text": "Your Da Lat photos are gorgeous. Do you travel a lot?"
+    },
+    {
+      "id": 8,
+      "sender": "me",
+      "text": "Now and then. I mostly chase the clouds 🌫️"
+    },
+    {
+      "id": 9,
+      "sender": "them",
+      "text": "Oh my, cloud hunting is my favorite thing too!",
+      "note": "Naming a specific shared interest creates a feeling of connection."
+    },
+    {
+      "id": 10,
+      "sender": "me",
+      "text": "Then we should go cloud hunting together next time"
+    },
+    {
+      "id": 11,
+      "sender": "them",
+      "text": "Deal! But you have to wake up at 4 a.m. 😂"
+    },
+    {
+      "id": 12,
+      "sender": "me",
+      "text": "Challenge accepted! 💪"
+    },
+    {
+      "id": 13,
+      "sender": "them",
+      "text": "Did you finish the book I recommended?"
+    },
+    {
+      "id": 14,
+      "sender": "me",
+      "text": "Not yet, I'm on chapter three. It's slow but good 📖"
+    },
+    {
+      "id": 15,
+      "sender": "them",
+      "text": "Keep going, the ending is worth it!"
+    },
+    {
+      "id": 16,
+      "sender": "me",
+      "text": "I'll tell you what I think when I'm done 🍓"
+    }
+  ]
+}
