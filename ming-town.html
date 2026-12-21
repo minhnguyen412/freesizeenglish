@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ming's Town 💕</title>
+<meta name="claude:search" content="Pixel art town map with Ming's room, a bubble tea shop, a restaurant and a shopping store. Enter Ming's room, click her iPad to open chat replays. Speech bubbles, notes, female text to speech and Google search for selected text, loaded from JSON links.">
+<style>
+:root{--ink:#5a3e52;--cream:#fff1f7;--bar:#a8e6b8;--me:#a8e6b8;--them:#ffd6e8;--bg1:#ffd6e8;--bg2:#d9f7e4}
+body.pink{--bar:#ffb3cf;--me:#ffd6e8;--them:#d9f7e4;--bg1:#ffd6e8;--bg2:#ffe9d6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",ui-rounded,system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(#ffffffaa 2px,transparent 2px) 0 0/24px 24px,linear-gradient(160deg,var(--bg1),var(--bg2))}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 12px 40px}
+.view{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.hidden{display:none!important}
+h1{margin:0;font-size:22px;text-shadow:2px 2px 0 #fff}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;background:#fffb;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);width:100%;max-width:480px}
+select,button,.gbtn{font:inherit;font-size:14px;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-decoration:none}
+select{flex:1;min-width:140px}
+button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+#map,#room{width:100%;max-width:480px;display:block;image-rendering:pixelated;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+#map{aspect-ratio:16/10;background:#c9f2d4}
+.room{position:relative;width:100%;max-width:480px;aspect-ratio:4/3;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);overflow:hidden}
+#room{height:100%;aspect-ratio:auto}
+.scene{position:relative;width:100%;max-width:480px;height:360px;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;background:repeating-linear-gradient(90deg,#ffd6e8 0 40px,#ffc4dc 40px 80px)}
+.scene.cafe{background:repeating-linear-gradient(90deg,#d9f7e4 0 40px,#c2f0d2 40px 80px)}
+.scene.shop{background:repeating-linear-gradient(90deg,#fff1d6 0 40px,#ffe6b8 40px 80px)}
+.counter{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff9;border-top:3px solid var(--ink)}
+.sp{position:absolute;bottom:56px;width:96px;height:90px;image-rendering:pixelated}
+#spStaff{left:40px}#spCust{right:40px}
+.sp.talk{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+.pl{position:absolute;bottom:160px;width:200px;animation:pop .3s ease}
+.pl.l{left:10px}.pl.r{right:10px}
+#bw{position:absolute;left:44%;top:30%;width:200px;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.bubble{position:relative;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:2px 2px 0 var(--ink);user-select:text}
+.bubble::after{content:"";position:absolute;bottom:-12px;left:30px;border:8px solid transparent;border-top:10px solid var(--ink);border-bottom:0}
+.pl.r .bubble::after{left:auto;right:30px}
+#bw .bubble::after{bottom:auto;top:18px;left:-20px;border:8px solid transparent;border-right:10px solid var(--ink);border-left:0}
+.msg .bubble{background:var(--them);max-width:240px;font-size:15px}
+.msg.me .bubble{background:var(--me)}
+.msg .bubble::after{display:none}
+.bubble.note{cursor:pointer}
+.bubble.note .txt::after{content:" ✎";font-size:12px;opacity:.7}
+.who{font-size:11px;font-weight:bold;opacity:.7}
+.tts{float:right;margin:-2px 0 0 6px;padding:0;width:26px;height:26px;border-radius:50%;font-size:12px;display:grid;place-items:center}
+.note-box{margin-top:14px;padding:8px 10px;background:#fffbd6;border:2px dashed var(--ink);border-radius:10px;font-size:13px}
+.controls{display:flex;gap:6px;padding:8px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);width:100%;max-width:480px}
+.controls button{flex:1;font-weight:bold}
+.controls.skip button{font-size:12px;padding:5px 4px;font-weight:normal}
+.btn-next{background:#ffb3cf!important}
+.progress{text-align:center;font-size:12px}
+.gbtn{position:fixed;display:none;transform:translateX(-50%);z-index:50;background:#fff;white-space:nowrap}
+.legend{font-size:12px;opacity:.85;text-align:center;max-width:480px}
+/* phone for chat replay */
+.phone{width:340px;height:700px;background:#2d2433;border-radius:44px;padding:12px;box-shadow:0 0 0 4px #ffb3cf,8px 8px 0 4px var(--ink);position:relative}
+.screen{width:100%;height:100%;border-radius:34px;background:var(--cream);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:22px;background:#2d2433;border-radius:0 0 14px 14px;z-index:5}
+.appbar{padding:34px 14px 10px;display:flex;align-items:center;gap:10px;background:var(--bar);border-bottom:2px solid var(--ink)}
+.appbar .who2{font-weight:bold;font-size:16px}
+.appbar .status{font-size:11px;opacity:.85}
+canvas.avatar{width:48px;height:45px;background:#fff;border:2px solid var(--ink);border-radius:12px;image-rendering:pixelated}
+.chat{flex:1;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(#ffffff99 1.5px,transparent 1.5px) 0 0/18px 18px,var(--cream)}
+.hint{margin:auto;text-align:center;font-size:14px;opacity:.8;padding:20px}
+.msg{display:flex;flex-direction:column;animation:pop .35s ease}
+.msg.me{align-items:flex-end}.msg.them{align-items:flex-start}
+.phone .controls{border:0;box-shadow:none;border-top:2px solid var(--ink);border-radius:0;max-width:none}
+.phone .progress{background:#fff;padding:4px 0}
+.phone .controls.skip{border-top:none;padding:6px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🗺️ Ming's Town 🌷</h1>
+  <div class="toolbar">
+    <select id="theme" aria-label="Choose a theme">
+      <option value="mint">💚 Mint</option>
+      <option value="pink">🌸 Pink</option>
+    </select>
+  </div>
+
+  <!-- MAP -->
+  <section class="view" id="vMap">
+    <canvas id="map" width="960" height="600"></canvas>
+    <p class="legend">Tap a building to go inside · Tap Ming's iPad to open chat replays</p>
+  </section>
+
+  <!-- PLACE (restaurant / cafe / shop) -->
+  <section class="view hidden" id="vPlace">
+    <div class="toolbar">
+      <button data-back="map">← Map</button>
+      <select id="conv" aria-label="Choose a conversation"></select>
+    </div>
+    <div class="scene" id="scene">
+      <canvas class="sp" id="spStaff" width="96" height="90"></canvas>
+      <canvas class="sp" id="spCust" width="96" height="90"></canvas>
+      <div class="counter"></div>
+      <div id="bwStaff" class="pl l"></div>
+      <div id="bwCust" class="pl r"></div>
+    </div>
+    <div class="progress" data-prog></div>
+    <div class="controls">
+      <button data-act="prev">◀ Previous</button>
+      <button data-act="next" class="btn-next">Next ▶</button>
+    </div>
+    <div class="controls skip">
+      <button data-skip="-10">« 10</button><button data-skip="10">10 »</button><button data-skip="20">20 »</button><button data-act="end">End ⏭</button>
+    </div>
+  </section>
+
+  <!-- MING'S ROOM -->
+  <section class="view hidden" id="vRoom">
+    <div class="toolbar">
+      <button data-back="map">← Map</button>
+      <select id="topic" aria-label="Choose a topic"></select>
+    </div>
+    <div class="room" id="roomBox">
+      <canvas id="room" width="960" height="720"></canvas>
+      <div id="bw"></div>
+    </div>
+    <div class="progress" data-prog></div>
+    <div class="controls">
+      <button data-act="prev">◀ Previous</button>
+      <button data-act="next" class="btn-next">Next ▶</button>
+    </div>
+    <div class="controls skip">
+      <button data-skip="-10">« 10</button><button data-skip="10">10 »</button><button data-skip="20">20 »</button><button data-act="end">End ⏭</button>
+    </div>
+  </section>
+
+  <!-- CHAT REPLAY (opened from the iPad) -->
+  <section class="view hidden" id="vChat">
+    <div class="toolbar">
+      <button data-back="room">← Room</button>
+      <select id="seg" aria-label="Choose a person"></select>
+    </div>
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="appbar">
+          <canvas class="avatar" id="avatar" width="48" height="45"></canvas>
+          <div><div class="who2" id="who">—</div><div class="status">active now</div></div>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="progress" data-prog></div>
+        <div class="controls">
+          <button data-act="prev">◀ Previous</button>
+          <button data-act="next" class="btn-next">Next ▶</button>
+        </div>
+        <div class="controls skip">
+          <button data-skip="-10">« 10</button><button data-skip="10">10 »</button><button data-skip="20">20 »</button><button data-act="end">End ⏭</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <a class="gbtn" id="gbtn" target="_blank" rel="noopener">🔍 Search on Google</a>
+</div>
+
+<script>
+// ================= CONFIG: JSON links =================
+const CONFIG = {
+  ROOM_URL: "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/ming-room.json",
+  CHAT_URL: "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/chat-message.json",
+  PLACE_URLS: {
+    restaurant: "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/restaurant.json",
+    cafe:       "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/cafe.json",
+    shop:       "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/shop.json"
+  }
+};
+
+// ================= Shared helpers =================
+const $ = id => document.getElementById(id);
+const cache = {};
+async function getJSON(url, keys){
+  if(cache[url]) return cache[url];
+  if(!url || url.includes('USERNAME')) throw new Error('Set the JSON link in CONFIG');
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const d = await res.json();
+  keys.forEach(k => { if(!Array.isArray(d[k])) throw new Error('JSON must have ' + k); });
+  return cache[url] = d;
+}
+function setView(name){
+  ['vMap','vPlace','vRoom','vChat'].forEach(id => $(id).classList.toggle('hidden', id !== name));
+  stopSpeech();
+  activeNav = {vPlace: placeNav, vRoom: roomNav, vChat: chatNav}[name] || null;
+}
+function failIn(viewId, err){ $(viewId).querySelector('[data-prog]').textContent = err.message; }
+
+// ---------- Sprites ----------
+const ROWS = [
+  ".4 H8 .4", ".3 H1 h8 H1 .3", ".2 H1 h10 H1 .2", ".1 H1 h12 H1 .1",
+  ".1 H1 h2 s8 h2 H1 .1", ".1 H1 h1 s10 h1 H1 .1", ".1 H1 h1 s2 e2 s2 e2 s2 h1 H1 .1",
+  ".1 H1 h1 b1 s1 e2 s2 e2 s1 b1 h1 H1 .1", ".1 H1 h1 b2 s6 b2 h1 H1 .1",
+  ".1 H1 h1 s4 k2 s4 h1 H1 .1", ".3 h1 s8 h1 .3", ".5 s6 .5",
+  ".4 c8 .4", ".3 c10 .3", ".2 c12 .2"
+];
+const SPRITE = ROWS.map(r => r.split(' ').flatMap(t => Array(+t.slice(1)).fill(t[0])));
+function makeSprite(pal){
+  const cv = document.createElement('canvas'); cv.width = 16; cv.height = 15;
+  const c = cv.getContext('2d');
+  SPRITE.forEach((row,y)=>row.forEach((ch,x)=>{ if(ch !== '.'){ c.fillStyle = pal[ch]; c.fillRect(x,y,1,1); } }));
+  return cv;
+}
+function paintTo(cv, src, s){
+  cv.width = 16*s; cv.height = 15*s;
+  const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+  c.drawImage(src, 0, 0, cv.width, cv.height);
+}
+const PAL_GIRL  = {H:'#e0789f', h:'#ffb3cf', s:'#ffe0cc', e:'#4a3b52', b:'#ff9ab5', k:'#d9546f', c:'#8fd19e'};
+const PAL_MING  = {...PAL_GIRL, c:'#c9b6ff'};
+const PAL_STAFF = {H:'#4a3b52', h:'#6b5570', s:'#ffe0cc', e:'#4a3b52', b:'#ffb3a8', k:'#d9546f', c:'#7fb8ff'};
+const MING_SRC = makeSprite(PAL_MING);
+
+// ---------- Voice (female when available) ----------
+let voice = null;
+const FEMALE = /female|samantha|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+  voice = vs.find(v => FEMALE.test(v.name)) || vs[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function stopSpeech(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function speak(text, lang, btn){
+  stopSpeech();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; if(voice) u.voice = voice; u.pitch = 1.15; u.rate = 0.95;
+  btn.textContent = '⏹';
+  u.onend = u.onerror = () => { btn.textContent = '🔊'; };
+  speechSynthesis.speak(u);
+}
+
+// ---------- Bubble builder (shared) ----------
+function makeBubble(m, showWho){
+  const wrap = document.createElement('div');
+  const b = document.createElement('div'); b.className = 'bubble';
+  if(showWho && m.name){ const w = document.createElement('div'); w.className = 'who'; w.textContent = m.name; b.appendChild(w); }
+  const tts = document.createElement('button'); tts.className = 'tts'; tts.textContent = '🔊'; tts.title = 'Listen';
+  if(!('speechSynthesis' in window)) tts.disabled = true;
+  tts.onclick = e => { e.stopPropagation(); speak(m.text, m.lang || 'en-US', tts); };
+  const txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = m.text;
+  b.append(tts, txt); wrap.appendChild(b);
+  if(m.note){
+    b.classList.add('note');
+    const box = document.createElement('div'); box.className = 'note-box';
+    box.textContent = '📝 ' + m.note; box.hidden = true;
+    wrap.appendChild(box);
+    b.onclick = () => { if(!window.getSelection().toString()) box.hidden = !box.hidden; };
+  }
+  return wrap;
+}
+
+// ---------- Navigation (prev / next / skip / end) ----------
+let activeNav = null;
+function Nav(viewId, list, render){
+  const view = $(viewId), prog = view.querySelector('[data-prog]');
+  const prev = view.querySelector('[data-act=prev]'), next = view.querySelector('[data-act=next]');
+  let pos = 0;
+  const api = {
+    upd(){
+      const t = list().length;
+      prog.textContent = t ? `${pos} / ${t}${pos === t ? ' · end 💖' : ''}` : '0 / 0';
+      prev.disabled = pos === 0; next.disabled = pos >= t;
+    },
+    go(n){
+      const t = list().length; n = Math.max(0, Math.min(n, t));
+      if(n === pos) return;
+      pos = n; render(n); api.upd();
+    },
+    reset(){ pos = 0; render(0); api.upd(); },
+    step(d){ api.go(pos + d); }
+  };
+  prev.onclick = () => api.go(pos - 1);
+  next.onclick = () => api.go(pos + 1);
+  view.querySelector('[data-act=end]').onclick = () => api.go(list().length);
+  view.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => api.go(pos + (+b.dataset.skip)));
+  return api;
+}
+
+// ---------- Places ----------
+let placeData = null, placeMsgs = [];
+const sc = $('scene'), bwS = $('bwStaff'), bwC = $('bwCust'), spS = $('spStaff'), spC = $('spCust');
+const placeNav = Nav('vPlace', () => placeMsgs, n => {
+  bwS.innerHTML = ''; bwC.innerHTML = '';
+  spS.classList.remove('talk'); spC.classList.remove('talk');
+  const m = n > 0 ? placeMsgs[n-1] : null;
+  if(!m){ stopSpeech(); return; }
+  const cust = m.speaker === 'customer';
+  (cust ? bwC : bwS).appendChild(makeBubble(m, true));
+  (cust ? spC : spS).classList.add('talk');
+});
+function loadPlaceConv(i){
+  const c = placeData.conversations[i];
+  placeMsgs = placeData.messages.filter(m => m.id >= c.from && m.id <= c.to).sort((a,b) => a.id - b.id);
+  placeNav.reset();
+}
+async function enterPlace(key){
+  setView('vPlace'); sc.className = 'scene ' + key;
+  $('vPlace').querySelector('[data-prog]').textContent = 'Loading…';
+  try{
+    placeData = await getJSON(CONFIG.PLACE_URLS[key], ['conversations','messages']);
+  }catch(err){ failIn('vPlace', err); return; }
+  const cs = $('conv'); cs.innerHTML = '';
+  placeData.conversations.forEach((c,i)=>{ const o = document.createElement('option'); o.value = i; o.textContent = c.name + (c.date ? ' · ' + c.date : ''); cs.appendChild(o); });
+  if(placeData.conversations.length) loadPlaceConv(0); else { placeMsgs = []; placeNav.reset(); }
+}
+$('conv').onchange = e => loadPlaceConv(+e.target.value);
+
+// ---------- Ming's room ----------
+let roomData = null, roomMsgs = [];
+const rb = $('bw');
+const roomNav = Nav('vRoom', () => roomMsgs, n => {
+  rb.innerHTML = '';
+  const m = n > 0 ? roomMsgs[n-1] : null;
+  if(m) rb.appendChild(makeBubble(m, false)); else stopSpeech();
+});
+function loadRoomTopic(i){
+  const t = roomData.topics[i];
+  roomMsgs = roomData.messages.filter(m => m.id >= t.from && m.id <= t.to).sort((a,b) => a.id - b.id);
+  roomNav.reset();
+}
+async function enterRoom(){
+  setView('vRoom');
+  $('vRoom').querySelector('[data-prog]').textContent = 'Loading…';
+  try{
+    roomData = await getJSON(CONFIG.ROOM_URL, ['topics','messages']);
+  }catch(err){ failIn('vRoom', err); return; }
+  const ts = $('topic'); ts.innerHTML = '';
+  roomData.topics.forEach((t,i)=>{ const o = document.createElement('option'); o.value = i; o.textContent = t.name + (t.date ? ' · ' + t.date : ''); ts.appendChild(o); });
+  if(roomData.topics.length) loadRoomTopic(0);
+}
+$('topic').onchange = e => loadRoomTopic(+e.target.value);
+
+const rc = $('room').getContext('2d');
+function R(x,y,w,h,col){ rc.fillStyle = col; rc.fillRect(x,y,w,h); }
+function pat(x,y,rows,col,s=2){ rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(ch==='X') R(x+i*s,y+j*s,s,s,col); })); }
+const HEART = ["XX.XX","XXXXX",".XXX.","..X.."];
+const STAR  = ["..X..",".XXX.","XXXXX",".XXX.","X...X"];
+const IPAD = {x:80, y:118, w:30, h:22};
+function drawRoom(){
+  rc.setTransform(3,0,0,3,0,0); rc.imageSmoothingEnabled = false;
+  R(0,0,320,170,'#ffe3ef');
+  for(let y=0;y<170;y+=12) for(let x=(y/12%2)*6;x<320;x+=12) R(x,y,2,2,'#ffd0e3');
+  const lc = ['#ffe066','#ff9ab5','#9fe7c0','#b8d8ff'];
+  for(let x=0;x<320;x+=14) R(x, 6 + (Math.floor(x/14)%2), 3, 3, lc[Math.floor(x/14)%4]);
+  R(0,170,320,70,'#f7c9b6');
+  for(let y=176;y<240;y+=10) R(0,y,320,1,'#eab09c');
+  R(170,28,84,74,'#ffffff'); R(174,32,76,66,'#bfe9ff');
+  R(211,32,2,66,'#ffffff'); R(174,63,76,2,'#ffffff');
+  R(180,44,16,6,'#ffffff'); R(228,72,18,6,'#ffffff'); R(236,66,8,6,'#ffffff');
+  R(156,20,118,3,'#8b6f7d');
+  for(let x=160;x<172;x+=4) R(x,24,2,86,'#ffb3cf');
+  for(let x=254;x<266;x+=4) R(x,24,2,86,'#ffb3cf');
+  R(160,24,12,86,'#ff9ab5'); R(254,24,12,86,'#ff9ab5');
+  R(20,30,44,56,'#ffffff'); R(24,34,36,48,'#c9b6ff');
+  pat(36,48,STAR,'#fff3a0',3); R(30,70,24,4,'#ffffff');
+  pat(140,64,HEART,'#ff7fa6',3);
+  R(276,70,40,3,'#c48b75'); R(276,110,40,3,'#c48b75');
+  const bk = ['#ff9ab5','#9fe7c0','#b8d8ff','#ffe066','#c9b6ff'];
+  for(let x=278;x<312;x+=5){ R(x,56,4,14,bk[(x/5)%5|0]); R(x,96,4,14,bk[((x/5)+2)%5|0]); }
+  R(40,200,240,30,'#ffd6e8'); R(40,200,240,2,'#ffb3cf'); R(40,228,240,2,'#ffb3cf');
+  R(4,140,30,30,'#c48b75'); R(4,140,30,4,'#d9a58c');
+  R(12,120,14,8,'#ffe066'); R(16,128,6,12,'#8b6f7d'); R(12,138,14,3,'#8b6f7d');
+  R(256,150,58,4,'#c48b75'); R(258,154,3,28,'#c48b75'); R(308,154,3,28,'#c48b75');
+  R(284,136,14,14,'#ff9ab5'); R(282,132,18,4,'#ff7fa6');
+  R(287,124,3,8,'#6cc98a'); R(293,122,3,10,'#6cc98a'); R(299,126,3,6,'#6cc98a');
+  R(28,118,14,62,'#d9a58c'); pat(30,130,HEART,'#ff9ab5',2);
+  R(28,168,220,12,'#c48b75'); R(42,156,206,12,'#ffffff');
+  R(44,114,24,40,'#ffffff'); R(44,114,24,3,'#f0e6ee'); R(52,124,12,2,'#ffb3cf');
+  R(40,154,170,12,'#c9b6ff'); R(40,154,170,2,'#ddd1ff');
+  R(46,140,88,14,'#c9b6ff'); R(56,136,68,6,'#ddd1ff'); R(60,146,60,3,'#a895e0');
+  rc.imageSmoothingEnabled = false; rc.drawImage(MING_SRC, 50, 76, 80, 75);
+  R(222,138,14,12,'#d9a58c'); R(222,134,4,4,'#d9a58c'); R(232,134,4,4,'#d9a58c');
+  R(226,142,2,2,'#4a3b52'); R(232,142,2,2,'#4a3b52');
+  R(82,120,26,17,'#3d3350'); R(84,122,22,13,'#9fe7ff'); R(92,132,6,2,'#ffffff');
+}
+const roomCv = $('room');
+function roomPoint(e){
+  const r = roomCv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*320/r.width, y:(e.clientY-r.top)*240/r.height};
+}
+function overIpad(p){ return p.x >= IPAD.x && p.x <= IPAD.x+IPAD.w && p.y >= IPAD.y && p.y <= IPAD.y+IPAD.h; }
+roomCv.addEventListener('mousemove', e => { roomCv.style.cursor = overIpad(roomPoint(e)) ? 'pointer' : 'default'; });
+roomCv.addEventListener('click', e => { if(overIpad(roomPoint(e))) enterChat(); });
+
+// ---------- Chat replay ----------
+let chatData = null, chatMsgs = [];
+const chatEl = $('chat');
+let chatShown = 0;
+function chatMsgEl(m){
+  const row = document.createElement('div');
+  row.className = 'msg ' + (m.sender === 'me' ? 'me' : 'them');
+  row.appendChild(makeBubble(m, false));
+  return row;
+}
+const chatNav = Nav('vChat', () => chatMsgs, n => {
+  if(n === chatShown + 1 && n > 0){
+    // Next: append only the new message, keep older ones untouched
+    if(chatShown === 0) chatEl.innerHTML = '';
+    chatEl.appendChild(chatMsgEl(chatMsgs[n-1]));
+  } else {
+    // Previous / skip / reset: rebuild the list up to n
+    chatEl.innerHTML = '';
+    if(n === 0){
+      const h = document.createElement('div'); h.className = 'hint';
+      h.textContent = 'Press "Next" to start 💌'; chatEl.appendChild(h);
+    }
+    for(let i = 0; i < n; i++) chatEl.appendChild(chatMsgEl(chatMsgs[i]));
+  }
+  chatShown = n;
+  chatEl.scrollTop = chatEl.scrollHeight;
+});
+function setTheme(t){ document.body.classList.toggle('pink', t === 'pink'); $('theme').value = t === 'pink' ? 'pink' : 'mint'; }
+function loadChatSeg(i){
+  const s = chatData.segments[i];
+  chatMsgs = chatData.messages.filter(m => m.chat === s.chat).sort((a,b) => a.id - b.id);
+  if(s.theme) setTheme(s.theme);
+  $('who').textContent = s.contact || 'Chat';
+  chatNav.reset();
+}
+async function enterChat(){
+  setView('vChat');
+  $('vChat').querySelector('[data-prog]').textContent = 'Loading…';
+  try{
+    chatData = await getJSON(CONFIG.CHAT_URL, ['segments','messages']);
+  }catch(err){ failIn('vChat', err); return; }
+  const ss = $('seg'); ss.innerHTML = '';
+  chatData.segments.forEach((s,i)=>{ const o = document.createElement('option'); o.value = i; o.textContent = s.contact || s.chat; ss.appendChild(o); });
+  if(chatData.segments.length) loadChatSeg(0);
+}
+$('seg').onchange = e => loadChatSeg(+e.target.value);
+
+// ---------- Map ----------
+const BUILD = [
+  {key:'room',       label:"Ming's Room", icon:'🎀', x:12,  y:40, w:84,  h:64, wall:'#ffe3ef', roof:'#ff9ab5', enter:enterRoom},
+  {key:'cafe',       label:'Bubble Tea',  icon:'🧋', x:120, y:20, w:70,  h:60, wall:'#d9f7e4', roof:'#6cc98a', enter:()=>enterPlace('cafe')},
+  {key:'restaurant', label:'Restaurant',  icon:'🍜', x:212, y:40, w:90,  h:64, wall:'#ffd6e8', roof:'#ff8fb8', enter:()=>enterPlace('restaurant')},
+  {key:'shop',       label:'Shopping',    icon:'🛍️', x:120, y:118, w:80, h:60, wall:'#fff1d6', roof:'#ffb3cf', enter:()=>enterPlace('shop')}
+];
+const mapCv = $('map'), mctx = mapCv.getContext('2d');
+let hovered = -1;
+function drawMap(){
+  mctx.setTransform(3,0,0,3,0,0);
+  mctx.fillStyle = '#c9f2d4'; mctx.fillRect(0,0,320,200);
+  mctx.fillStyle = '#b3eac2';
+  for(let y=8;y<200;y+=16) for(let x=(y/16%2)*8;x<320;x+=16) mctx.fillRect(x,y,4,4);
+  mctx.fillStyle = '#e9d7b8'; mctx.fillRect(0,106,320,8);
+  BUILD.forEach((p,i)=>{
+    const {x,y,w,h} = p;
+    if(i === hovered){ mctx.fillStyle = '#ffe066'; mctx.fillRect(x-4,y-4,w+8,h+8); }
+    mctx.fillStyle = p.wall; mctx.fillRect(x,y+18,w,h-18);
+    mctx.fillStyle = p.roof; mctx.fillRect(x-4,y,w+8,18);
+    mctx.fillStyle = '#fff'; mctx.fillRect(x+8,y+30,16,14); mctx.fillRect(x+w-24,y+30,16,14);
+    mctx.fillStyle = '#5a3e52'; mctx.fillRect(x+w/2-7,y+h-22,14,22);
+    mctx.font = 'bold 11px "Courier New", monospace'; mctx.textAlign = 'center';
+    mctx.fillStyle = '#5a3e52';
+    mctx.fillText(p.icon + ' ' + p.label, x+w/2, y+h+12);
+  });
+}
+function mapPoint(e){
+  const r = mapCv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*320/r.width, y:(e.clientY-r.top)*200/r.height};
+}
+function hitBuild(pt){
+  return BUILD.findIndex(p => pt.x >= p.x-4 && pt.x <= p.x+p.w+4 && pt.y >= p.y-4 && pt.y <= p.y+p.h+4);
+}
+mapCv.addEventListener('mousemove', e => {
+  const i = hitBuild(mapPoint(e));
+  mapCv.style.cursor = i >= 0 ? 'pointer' : 'default';
+  if(i !== hovered){ hovered = i; drawMap(); }
+});
+mapCv.addEventListener('mouseleave', () => { hovered = -1; drawMap(); });
+mapCv.addEventListener('click', e => {
+  const i = hitBuild(mapPoint(e));
+  if(i >= 0) BUILD[i].enter();
+});
+
+// ---------- Back buttons ----------
+document.querySelectorAll('[data-back]').forEach(b => {
+  b.onclick = () => {
+    if(b.dataset.back === 'map') setView('vMap');
+    else if(b.dataset.back === 'room') setView('vRoom');
+  };
+});
+
+// ---------- Google search for selected text (any visible bubble area) ----------
+const scopes = [sc, $('roomBox'), chatEl];
+const gbtn = $('gbtn');
+gbtn.addEventListener('mousedown', e => e.preventDefault());
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection(), t = sel.toString().trim();
+  const host = t && sel.rangeCount ? scopes.find(el => !el.closest('.hidden') && el.contains(sel.anchorNode)) : null;
+  if(!host){ gbtn.style.display = 'none'; return; }
+  const r = sel.getRangeAt(0).getBoundingClientRect();
+  gbtn.href = 'https://www.google.com/search?q=' + encodeURIComponent(t.slice(0,200));
+  gbtn.style.display = 'block';
+  gbtn.style.left = (r.left + r.width/2) + 'px';
+  gbtn.style.top = Math.max(8, r.top - 44) + 'px';
+});
+
+// ---------- Keyboard + theme ----------
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'SELECT' || !activeNav) return;
+  if(e.key === 'ArrowRight') activeNav.step(1);
+  if(e.key === 'ArrowLeft') activeNav.step(-1);
+});
+$('theme').onchange = e => setTheme(e.target.value);
+
+// ---------- Init ----------
+paintTo($('spStaff'), makeSprite(PAL_STAFF), 6);
+paintTo($('spCust'), makeSprite(PAL_GIRL), 6);
+paintTo($('avatar'), makeSprite(PAL_GIRL), 3);
+drawRoom();
+drawMap();
+setView('vMap');
+</script>
+</body>
+</html>
