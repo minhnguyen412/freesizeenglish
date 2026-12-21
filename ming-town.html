@@ -220,18 +220,24 @@ const MING_SRC = makeSprite(PAL_MING);
 let voice = null;
 const FEMALE = /female|samantha|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
 function pickVoice(){
-  const vs = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
-  voice = vs.find(v => FEMALE.test(v.name)) || vs[0] || null;
+  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith('en'));
+  // use a female voice if the device has one; otherwise leave it to the system default (iOS voice)
+  voice = vs.find(v => FEMALE.test(v.name)) || vs.find(v => v.lang === 'en-US') || null;
 }
 if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function stopSpeech(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+let currentUtter = null; // keep a reference: iOS Safari can drop speech if the utterance is garbage-collected
 function speak(text, lang, btn){
-  stopSpeech();
+  if(!('speechSynthesis' in window)) return;
+  const synth = speechSynthesis;
+  if(synth.speaking || synth.pending) synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang; if(voice) u.voice = voice; u.pitch = 1.15; u.rate = 0.95;
+  u.lang = lang; if(voice) u.voice = voice; u.rate = 0.95; u.pitch = 1.1;
+  currentUtter = u;
   btn.textContent = '⏹';
-  u.onend = u.onerror = () => { btn.textContent = '🔊'; };
-  speechSynthesis.speak(u);
+  u.onend = u.onerror = () => { btn.textContent = '🔊'; currentUtter = null; };
+  synth.resume();
+  synth.speak(u);
 }
 
 // ---------- Bubble builder (shared) ----------
