@@ -1,0 +1,17 @@
+{
+  "place": "Tea Ponder Bubble Tea",
+  "conversations": [
+    {"name": "Afternoon milk tea", "date": "2026-12-07", "from": 12, "to": 15},
+    {"name": "Taro for Linh", "date": "2026-12-14", "from": 16, "to": 19}
+  ],
+  "messages": [
+    {"id": 12, "speaker": "customer", "name": "Ming", "text": "Hi, one milk tea with pearls, less sugar please"},
+    {"id": 13, "speaker": "staff", "name": "Staff", "text": "Sure! Would you like it hot or iced?", "note": "Many shops ask hot or iced, and sugar level in percent."},
+    {"id": 14, "speaker": "customer", "name": "Ming", "text": "Iced, please"},
+    {"id": 15, "speaker": "staff", "name": "Staff", "text": "Coming right up! That will be 45,000 VND."},
+    {"id": 16, "speaker": "customer", "name": "Ming", "text": "Can I get a taro one for my friend too?"},
+    {"id": 17, "speaker": "staff", "name": "Staff", "text": "Of course! Taro is very popular today."},
+    {"id": 18, "speaker": "customer", "name": "Ming", "text": "Perfect, thank you 🧋"},
+    {"id": 19, "speaker": "staff", "name": "Staff", "text": "Your order is ready, enjoy!"}
+  ]
+}
