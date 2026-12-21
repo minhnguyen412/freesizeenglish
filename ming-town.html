@@ -220,30 +220,33 @@ const MING_SRC = makeSprite(PAL_MING);
 let voice = null;
 const synth = window.speechSynthesis;
 
-const FEMALE = /female|samantha|ava|zoe|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
+const FEMALE = /samantha|ava|zoe|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
 
-function pickVoice() {
+function pickVoice(lang = 'en-US') {
   const voices = synth.getVoices();
-  if (!voices.length) return;
+  if (!voices.length) return null;
 
-  const englishVoices = voices.filter(v =>
-    v.lang.toLowerCase().startsWith('en')
+  const language = lang.toLowerCase().split('-')[0];
+
+  const matching = voices.filter(v =>
+    v.lang.toLowerCase().startsWith(language)
   );
 
-  voice =
-    englishVoices.find(v => FEMALE.test(v.name)) ||
-    englishVoices.find(v => v.default) ||
-    englishVoices[0] ||
-    null;
+  return (
+    matching.find(v => FEMALE.test(v.name)) ||
+    matching.find(v => v.default) ||
+    matching[0] ||
+    null
+  );
 }
 
 if ('speechSynthesis' in window) {
   pickVoice();
-  synth.onvoiceschanged = pickVoice;
+  synth.onvoiceschanged = () => pickVoice();
 }
 
 function stopSpeech() {
-  if ('speechSynthesis' in window) {
+  if (synth.speaking || synth.pending) {
     synth.cancel();
   }
 }
@@ -251,16 +254,18 @@ function stopSpeech() {
 function speak(text, lang, btn) {
   if (!('speechSynthesis' in window)) return;
 
-  synth.cancel();
+  // Only cancel when another utterance is active
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+  }
 
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang || 'en-US';
 
-  // Refresh voices before speaking
-  pickVoice();
+  const selectedVoice = pickVoice(u.lang);
 
-  if (voice) {
-    u.voice = voice;
+  if (selectedVoice) {
+    u.voice = selectedVoice;
   }
 
   u.pitch = 1.05;
@@ -273,7 +278,7 @@ function speak(text, lang, btn) {
   };
 
   u.onerror = (e) => {
-    console.log('TTS error:', e.error);
+    console.log('Speech error:', e.error);
     btn.textContent = '🔊';
   };
 
@@ -286,7 +291,10 @@ function makeBubble(m, showWho){
   if(showWho && m.name){ const w = document.createElement('div'); w.className = 'who'; w.textContent = m.name; b.appendChild(w); }
   const tts = document.createElement('button'); tts.className = 'tts'; tts.textContent = '🔊'; tts.title = 'Listen';
   if(!('speechSynthesis' in window)) tts.disabled = true;
-  tts.onclick = e => { e.stopPropagation(); speak(m.text, m.lang || 'en-US', tts); };
+  tts.onclick = e => {
+  e.stopPropagation();
+  speak(m.text, m.lang || 'en-US', tts);
+};
   const txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = m.text;
   b.append(tts, txt); wrap.appendChild(b);
   if(m.note){
