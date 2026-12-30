@@ -27,6 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 .scene{position:relative;width:100%;max-width:480px;height:360px;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;background:repeating-linear-gradient(90deg,#ffd6e8 0 40px,#ffc4dc 40px 80px)}
 .scene.cafe{background:repeating-linear-gradient(90deg,#d9f7e4 0 40px,#c2f0d2 40px 80px)}
 .scene.shop{background:repeating-linear-gradient(90deg,#fff1d6 0 40px,#ffe6b8 40px 80px)}
+.scene.university{background:repeating-linear-gradient(90deg,#dbeafe 0 40px,#c7dcf7 40px 80px)}
 .counter{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff9;border-top:3px solid var(--ink)}
 .sp{position:absolute;bottom:56px;width:96px;height:90px;image-rendering:pixelated}
 #spStaff{left:40px}#spCust{right:40px}
@@ -168,7 +169,8 @@ const CONFIG = {
   PLACE_URLS: {
     restaurant: "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/restaurant.json",
     cafe:       "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/cafe.json",
-    shop:       "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/shop.json"
+    shop:       "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/shop.json",
+    university: "https://raw.githubusercontent.com/minhnguyen412/freesizeenglish/refs/heads/main/data/university.json"
   }
 };
 
@@ -218,72 +220,46 @@ const MING_SRC = makeSprite(PAL_MING);
 
 // ---------- Voice (female when available) ----------
 let voice = null;
-const synth = window.speechSynthesis;
-
-const FEMALE = /samantha|ava|zoe|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
-
-function pickVoice(lang = 'en-US') {
-  const voices = synth.getVoices();
-  if (!voices.length) return null;
-
-  const language = lang.toLowerCase().split('-')[0];
-
-  const matching = voices.filter(v =>
-    v.lang.toLowerCase().startsWith(language)
-  );
-
-  return (
-    matching.find(v => FEMALE.test(v.name)) ||
-    matching.find(v => v.default) ||
-    matching[0] ||
-    null
-  );
+const FEMALE = /female|samantha|zira|aria|jenny|sonia|libby|karen|moira|tessa|victoria|serena|hazel/i;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith('en'));
+  // use a female voice if the device has one; otherwise leave it to the system default (iOS voice)
+  voice = vs.find(v => FEMALE.test(v.name)) || vs.find(v => v.lang === 'en-US') || null;
 }
-
-if ('speechSynthesis' in window) {
-  pickVoice();
-  synth.onvoiceschanged = () => pickVoice();
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let currentAudio = null;
+function stopSpeech(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(currentAudio){ currentAudio.pause(); currentAudio = null; }
 }
-
-function stopSpeech() {
-  if (synth.speaking || synth.pending) {
-    synth.cancel();
+// Use the message's own audio file when the JSON has an "audio" link (works on iPhone/iPad),
+// otherwise fall back to the browser voice.
+function speakMsg(m, btn){
+  stopSpeech();
+  if(m.audio){
+    const a = new Audio(m.audio);
+    currentAudio = a;
+    btn.textContent = '⏹';
+    a.onended = a.onerror = () => { btn.textContent = '🔊'; currentAudio = null; };
+    a.play().catch(err => { btn.textContent = '🔊'; btn.title = 'Không phát được: ' + err.message; });
+    return;
   }
+  speak(m.text, m.lang || 'en-US', btn);
 }
-
-function speak(text, lang, btn) {
-  if (!('speechSynthesis' in window)) return;
-
-  // Only cancel when another utterance is active
-  if (synth.speaking || synth.pending) {
-    synth.cancel();
-  }
-
+let currentUtter = null; // keep a reference: iOS Safari can drop speech if the utterance is garbage-collected
+function speak(text, lang, btn){
+  if(!('speechSynthesis' in window)) return;
+  const synth = speechSynthesis;
+  if(synth.speaking || synth.pending) synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang || 'en-US';
-
-  const selectedVoice = pickVoice(u.lang);
-
-  if (selectedVoice) {
-    u.voice = selectedVoice;
-  }
-
-  u.pitch = 1.05;
-  u.rate = 0.95;
-
+  u.lang = lang; if(voice) u.voice = voice; u.rate = 0.95; u.pitch = 1.1;
+  currentUtter = u;
   btn.textContent = '⏹';
-
-  u.onend = () => {
-    btn.textContent = '🔊';
-  };
-
-  u.onerror = (e) => {
-    console.log('Speech error:', e.error);
-    btn.textContent = '🔊';
-  };
-
+  u.onend = u.onerror = () => { btn.textContent = '🔊'; currentUtter = null; };
+  synth.resume();
   synth.speak(u);
 }
+
 // ---------- Bubble builder (shared) ----------
 function makeBubble(m, showWho){
   const wrap = document.createElement('div');
@@ -291,10 +267,7 @@ function makeBubble(m, showWho){
   if(showWho && m.name){ const w = document.createElement('div'); w.className = 'who'; w.textContent = m.name; b.appendChild(w); }
   const tts = document.createElement('button'); tts.className = 'tts'; tts.textContent = '🔊'; tts.title = 'Listen';
   if(!('speechSynthesis' in window)) tts.disabled = true;
-  tts.onclick = e => {
-  e.stopPropagation();
-  speak(m.text, m.lang || 'en-US', tts);
-};
+  tts.onclick = e => { e.stopPropagation(); speakMsg(m, tts); };
   const txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = m.text;
   b.append(tts, txt); wrap.appendChild(b);
   if(m.note){
@@ -489,6 +462,7 @@ $('seg').onchange = e => loadChatSeg(+e.target.value);
 
 // ---------- Map ----------
 const BUILD = [
+  {key:'uni', label:'University', icon:'🎓', x:12, y:118, w:84, h:60, wall:'#dbeafe', roof:'#7fb3f5', enter:()=>enterPlace('university')},
   {key:'room',       label:"Ming's Room", icon:'🎀', x:12,  y:40, w:84,  h:64, wall:'#ffe3ef', roof:'#ff9ab5', enter:enterRoom},
   {key:'cafe',       label:'Bubble Tea',  icon:'🧋', x:120, y:20, w:70,  h:60, wall:'#d9f7e4', roof:'#6cc98a', enter:()=>enterPlace('cafe')},
   {key:'restaurant', label:'Restaurant',  icon:'🍜', x:212, y:40, w:90,  h:64, wall:'#ffd6e8', roof:'#ff8fb8', enter:()=>enterPlace('restaurant')},
