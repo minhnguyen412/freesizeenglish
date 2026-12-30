@@ -1,0 +1,20 @@
+{
+  "place": "Treforest University",
+  "conversations": [
+    {"name": "Enrolment query", "date": "2026-12-03", "from": 1, "to": 6},
+    {"name": "Library help", "date": "2026-12-09", "from": 7, "to": 11}
+  ],
+  "messages": [
+    {"id": 1, "speaker": "staff", "name": "Advisor", "text": "Hello, how can I help you today?", "note": "Front desk staff usually start by asking what you need."},
+    {"id": 2, "speaker": "customer", "name": "Ming", "text": "Hi, I'd like to check my enrolment for the next module."},
+    {"id": 3, "speaker": "staff", "name": "Advisor", "text": "Sure, can I have your student ID?"},
+    {"id": 4, "speaker": "customer", "name": "Ming", "text": "Here it is. Thank you!", "note": "Always bring your student ID to the front desk."},
+    {"id": 5, "speaker": "staff", "name": "Advisor", "text": "Everything looks fine. You're registered for Machine Learning."},
+    {"id": 6, "speaker": "customer", "name": "Ming", "text": "Great, that's exactly what I needed 😊"},
+    {"id": 7, "speaker": "customer", "name": "Ming", "text": "Excuse me, where can I find the data science books?"},
+    {"id": 8, "speaker": "staff", "name": "Librarian", "text": "Level 2, next to the computing section.", "note": "Books are grouped by subject code, so check the shelf label."},
+    {"id": 9, "speaker": "customer", "name": "Ming", "text": "Do I need to book a study room in advance?"},
+    {"id": 10, "speaker": "staff", "name": "Librarian", "text": "Yes, you can book one on the library website for up to 2 hours."},
+    {"id": 11, "speaker": "customer", "name": "Ming", "text": "Thank you so much, I'll go look now 📚"}
+  ]
+}
